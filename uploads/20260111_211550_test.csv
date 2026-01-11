@@ -1,0 +1,6 @@
+timestamp,transaction_id,user_id,product_id,product_name,quantity,amount,payment_method,status,error_message,country
+2024-01-16 09:30:00,TXN001,USER001,PROD001,Laptop Gaming,1,1999.99,credit_card,success,,FR
+2024-01-16 10:15:00,TXN002,USER002,PROD002,Écran 4K,2,899.99,paypal,success,,DE
+2024-01-16 11:00:00,TXN003,USER003,PROD003,Souris Gaming,5,299.95,bank_transfer,failed,Paiement refusé,US
+2024-01-16 14:45:00,TXN004,USER004,PROD004,Clavier Mécanique,3,449.97,credit_card,pending,,UK
+2024-01-16 16:20:00,TXN005,USER005,PROD005,Casque Audio,1,199.99,paypal,success,,FR

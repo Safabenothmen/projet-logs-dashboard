@@ -1,0 +1,88 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  # MongoDB
+  mongodb:
+    image: mongo:6.0
+    container_name: logs-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    networks:
+      - logs-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # MongoDB Express (Interface Web)
+  mongo-express:
+    image: mongo-express:latest
+    container_name: logs-mongo-express
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: admin123
+      ME_CONFIG_MONGODB_URL: mongodb://admin:admin123@mongodb:27017/
+      ME_CONFIG_BASICAUTH: false
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - logs-network
+
+  # Application Flask
+  flask-app:
+    build: .
+    container_name: logs-flask-app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - MONGODB_URI=mongodb://admin:admin123@mongodb:27017/logs_dashboard?authSource=admin
+      - DATABASE_NAME=logs_dashboard
+      - UPLOAD_FOLDER=/app/uploads
+      - MAX_FILE_SIZE=104857600
+      - BACKEND_DIR=/app/Backend
+      - FRONTEND_DIR=/app/frontend
+      - PROJECT_DIR=/app
+    volumes:
+      - uploads_volume:/app/uploads
+      - ./Backend:/app/Backend
+      - ./frontend:/app/frontend
+      - ./logs_transactions.csv:/app/logs_transactions.csv:ro
+      - ./logs_user_behavior.csv:/app/logs_user_behavior.csv:ro
+      - ./logs_errors.jsonl:/app/logs_errors.jsonl:ro
+      - ./logs_fraud.jsonl:/app/logs_fraud.jsonl:ro
+      - ./logs_performance.jsonl:/app/logs_performance.jsonl:ro
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - logs-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  mongodb_data:
+    driver: local
+  uploads_volume:
+    driver: local
+
+networks:
+  logs-network:
+    driver: bridge

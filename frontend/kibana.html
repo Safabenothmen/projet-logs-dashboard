@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kibana Dashboard - E-Commerce</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { padding-top: 20px; background-color: #f8f9fa; }
+        .navbar-brand { font-weight: 600; }
+        .iframe-container { 
+            position: relative; 
+            width: 100%; 
+            height: calc(100vh - 120px);
+            overflow: hidden;
+        }
+        iframe { 
+            width: 100%; 
+            height: 100%; 
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-bar-chart me-2"></i>Kibana Dashboard
+            </a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="index.html">
+                    <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                </a>
+                <a class="nav-link" href="search.html">
+                    <i class="bi bi-search me-1"></i>Recherche
+                </a>
+                <a class="nav-link" href="upload.html">
+                    <i class="bi bi-upload me-1"></i>Upload
+                </a>
+                <a class="nav-link active" href="kibana.html">
+                    <i class="bi bi-graph-up me-1"></i>Kibana
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Dashboard Kibana en iframe -->
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="iframe-container">
+                    <!-- Overlay de chargement -->
+                    <div id="loading-overlay" class="loading-overlay">
+                        <div class="text-center">
+                            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                                <span class="visually-hidden">Chargement...</span>
+                            </div>
+                            <h4 class="mt-3">Chargement du dashboard Kibana...</h4>
+                            <p class="text-muted">Cela peut prendre quelques secondes</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Iframe Kibana -->
+                   <iframe 
+    id="kibana-frame"
+    src="http://localhost:5601/app/dashboards#/view/16610af0-e105-11f0-8aae-d9bf206ed9ed?embed=true&_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-1y,to:now))&hide-filter-bar=true"
+    title="Dashboard Kibana E-Commerce"
+    allow="fullscreen"
+    onload="document.getElementById('loading-overlay').style.display='none'"
+></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info -->
+        <div class="mt-3 text-center text-muted small">
+            <p>
+                <i class="bi bi-info-circle me-1"></i>
+                Dashboard Kibana intégré. Les données sont mises à jour en temps réel depuis Elasticsearch.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Actualiser le dashboard
+        function refreshDashboard() {
+            const iframe = document.getElementById('kibana-frame');
+            const loading = document.getElementById('loading-overlay');
+            
+            loading.style.display = 'flex';
+            iframe.src = iframe.src; // Recharger
+        }
+        
+        // Plein écran
+        function toggleFullscreen() {
+            const iframe = document.getElementById('kibana-frame');
+            
+            if (!document.fullscreenElement) {
+                if (iframe.requestFullscreen) {
+                    iframe.requestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+        
+        // Ajouter des boutons de contrôle
+        document.addEventListener('DOMContentLoaded', function() {
+            // Créer une barre de contrôle
+            const controls = document.createElement('div');
+            controls.className = 'btn-group position-absolute top-0 end-0 m-3';
+            controls.style.zIndex = '100';
+            controls.innerHTML = `
+                <button class="btn btn-sm btn-outline-primary" onclick="refreshDashboard()" title="Actualiser">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="toggleFullscreen()" title="Plein écran">
+                    <i class="bi bi-arrows-fullscreen"></i>
+                </button>
+            `;
+            
+            document.querySelector('.iframe-container').appendChild(controls);
+        });
+    </script>
+</body>
+</html>

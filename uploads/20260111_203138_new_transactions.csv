@@ -1,0 +1,5 @@
+timestamp,transaction_id,user_id,product_id,product_name,quantity,amount,payment_method,status,error_message,country
+2024-01-16 09:30:00,TXN999991,USER9999,PROD999,Super Laptop Gaming,1,1999.99,credit_card,success,,FR
+2024-01-16 10:15:00,TXN999992,USER9998,PROD998,Écran 4K,2,899.99,paypal,success,,DE
+2024-01-16 11:00:00,TXN999993,USER9997,PROD997,Souris Gaming,5,299.95,bank_transfer,failed,Paiement refusé,US
+2024-01-16 14:45:00,TXN999994,USER9996,PROD996,Clavier Mécanique,3,449.97,credit_card,pending,,UK
